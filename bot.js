@@ -248,17 +248,14 @@ async function buildUserContext(userText, authorId) {
   return `\n\n=== LIVE USER CONTEXT — use this to answer questions about users, IDs, blocked, or slow-mode lists ===\n${lines.join('\n')}`;
 }
 
-if (!DISCORD_TOKEN) {
-  console.error(
-    'Missing DISCORD_TOKEN. Set it in the Render environment (or .env) before starting.',
-  );
-  process.exit(1);
-}
-if (!GEMINI_API_KEY) {
-  console.error(
-    'Missing GEMINI_API_KEY. Get a free key at https://aistudio.google.com/apikey',
-  );
-  process.exit(1);
+const startupConfigError = !DISCORD_TOKEN
+  ? 'Missing DISCORD_TOKEN.'
+  : !GEMINI_API_KEY
+    ? 'Missing GEMINI_API_KEY.'
+    : null;
+
+if (startupConfigError) {
+  console.error(`${startupConfigError} HTTP health service will remain available until configuration is restored.`);
 }
 
 const client = new Client({
@@ -739,14 +736,15 @@ const isMain =
   process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
 if (isMain) {
-  server.listen(PORT, () => console.log(`HTTP keep-alive server listening on ${PORT}`));
-  client
-    .login(DISCORD_TOKEN)
-    .catch((err) => {
-      console.error('Failed to log in:', err.message);
-      server.close();
-      process.exit(1);
-    });
+  server.listen(PORT, '0.0.0.0', () => console.log(`HTTP keep-alive server listening on ${PORT}`));
+  if (!startupConfigError) {
+    client
+      .login(DISCORD_TOKEN)
+      .catch((err) => {
+        console.error('Failed to log in:', err.message);
+        discordStatus = 'disconnected';
+      });
+  }
 }
 
 export { callGemini, extractText, chunkText, loadPersona, SYSTEM_PROMPT };
