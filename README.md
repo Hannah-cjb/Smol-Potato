@@ -1,6 +1,6 @@
 # Smol Potato AI — Discord Bot
 
-A Discord bot with a personality, powered by the **free Gemini API** and hosted on
+A Discord bot with a personality, powered by **NVIDIA NIM (Nemotron 3.5 Super VL)** and hosted on
 **Render's free tier**. 100% free, no credit card anywhere, nothing runs on your PC.
 
 ## Features
@@ -20,24 +20,24 @@ Discord (Smol Potato AI bot)
 Node.js bot on Render free tier (self-pings every 4 min)
    |  OpenAI-compatible HTTPS call (free)
    v
-Gemini Flash model (free tier, ~1,500 replies/day)
+NVIDIA NIM (Nemotron 3.5 Super VL)
 ```
 
 ## Cost & limits
 | Item | Cost | Limit |
 |---|---|---|
 | Render free tier | $0, no card | 750 hrs/mo, 512MB RAM |
-| Gemini API free tier | $0, no card | ~1,500 req/day, Flash models only (default: `gemini-3.6-flash`) |
+| NVIDIA NIM | $0, no card | Nemotron 3.5 Super VL (default model) |
 | HetrixTools monitor | $0, no card | 1-min checks |
 | Discord bot | $0 | — |
 
-Free-tier Gemini prompts may be used by Google to improve their products — don't send
+Free-tier prompts may be used by the model provider to improve their products — don't send
 anything sensitive.
 
 ## Files
 | File | Purpose |
 |---|---|
-| `bot.js` | The whole bot (gateway, keep-alive server, memory, Gemini calls) |
+| `bot.js` | The whole bot (gateway, keep-alive server, memory, NVIDIA NIM calls) |
 | `persona.md` | Smol Potato's personality prompt (edit freely, it reloads on restart) |
 | `package.json` | Node deps (`discord.js`, `dotenv`) |
 | `.env.example` | Copy to `.env` if testing locally |
@@ -51,5 +51,5 @@ npm start
 ```
 
 ## Deploying
-Follow **`DEPLOY.md`** — it covers Discord Developer Portal, Gemini API key, GitHub,
+Follow **`DEPLOY.md`** — it covers Discord Developer Portal, NVIDIA NIM API key, GitHub,
 Render, and HetrixTools.

@@ -18,10 +18,10 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const DISCORD_TOKEN = process.env.DISCORD_TOKEN;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.6-flash';
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'nvidia/nemotron-3.5-super-vl-120b-a12b';
 const GEMINI_ENDPOINT =
   process.env.GEMINI_ENDPOINT ||
-  'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
+  'https://integrate.api.nvidia.com/v1/chat/completions';
 const PUBLIC_URL = (process.env.PUBLIC_URL || '').replace(/\/+$/, '');
 const PORT = process.env.PORT || 3000;
 const COOLDOWN_MS = Number(process.env.COOLDOWN_MS || 0);
@@ -347,23 +347,23 @@ async function callGemini(messages, maxTokens = MAX_TOKENS) {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         lastError = new Error(
-          `Gemini API ${res.status}: ${data?.error?.message || JSON.stringify(data)}`,
+          `NVIDIA NIM API ${res.status}: ${data?.error?.message || JSON.stringify(data)}`,
         );
         if (res.status === 429) {
           lastError.retryAfterMs = parseRetryMs(data);
-          if (lastError.retryAfterMs) console.log(`[gemini] rate-limited, retrying in ${lastError.retryAfterMs}ms`);
+          if (lastError.retryAfterMs) console.log(`[nim] rate-limited, retrying in ${lastError.retryAfterMs}ms`);
         }
         if (res.status === 429 || res.status >= 500) continue;
         throw lastError;
       }
       const text = extractText(data?.choices?.[0]?.message?.content);
-      if (!text) throw new Error('Empty response from Gemini API');
+      if (!text) throw new Error('Empty response from NVIDIA NIM API');
       return text.trim();
     } catch (err) {
       lastError = err;
     }
   }
-  throw lastError || new Error('Gemini request failed');
+  throw lastError || new Error('NVIDIA NIM request failed');
 }
 
 function chunkText(text, limit = 1900) {
@@ -436,7 +436,7 @@ async function respond(key, authorId, userText, sink) {
     try {
       replyText = await callGemini(messages, isRespected ? RESPECTED_MAX_TOKENS : MAX_TOKENS);
     } catch (err) {
-      console.error('Gemini error:', err.message);
+      console.error('NVIDIA NIM error:', err.message);
       replyText = 'My spuds got tangled — give me a second and try again!';
     }
     addToHistory(key, 'assistant', replyText);

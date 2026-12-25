@@ -3,7 +3,7 @@
 There are 5 steps. Everything is free and nothing runs on your PC. ~20 minutes total.
 
 - **Step 1** — Create the Discord bot (token + invite)
-- **Step 2** — Get a free Gemini API key
+- **Step 2** — Get a free NVIDIA NIM API key
 - **Step 3** — Push this folder to GitHub
 - **Step 4** — Deploy to Render (free tier)
 - **Step 5** — Add a HetrixTools 1-minute keep-alive monitor
@@ -29,14 +29,13 @@ There are 5 steps. Everything is free and nothing runs on your PC. ~20 minutes t
 
 ---
 
-## Step 2 — Free Gemini API key
+## Step 2 — Free NVIDIA NIM API key
 
-1. Go to **https://aistudio.google.com/apikey** and sign in with a Google account.
-2. Click **Create API key** → select a project → copy the key.
-   No credit card. This key is free for Flash models (~1,500 requests/day).
-3. Keep it with your Discord token. The default model is `gemini-3.6-flash`.
-   If the model name ever errors, open AI Studio and check the current Flash model name,
-   then set `GEMINI_MODEL` in Render (Step 4) to it.
+1. Go to **https://build.nvidia.com** and sign in with an NVIDIA account.
+2. Create an API key → copy the key.
+   No credit card. This key is free for NVIDIA NIM models.
+3. Keep it with your Discord token. The default model is `nvidia/nemotron-3.5-super-vl-120b-a12b`.
+   If the model name ever errors, check the current NIM model name, then set `GEMINI_MODEL` in Render (Step 4) to it.
 
 ---
 
@@ -78,7 +77,9 @@ There are 5 steps. Everything is free and nothing runs on your PC. ~20 minutes t
    URL — that's expected. We set the secrets now:
    - Dashboard → your service → **Environment** → **Add Environment Variable**:
      - `DISCORD_TOKEN` = your bot token (Step 1)
-     - `GEMINI_API_KEY` = your Gemini key (Step 2)
+     - `GEMINI_API_KEY` = your NVIDIA NIM API key (Step 2)
+     - `GEMINI_MODEL` = `nvidia/nemotron-3.5-super-vl-120b-a12b`
+     - `GEMINI_ENDPOINT` = `https://integrate.api.nvidia.com/v1/chat/completions`
    - Click **Save Changes** → Render redeploys automatically.
 6. **Second deployment:** after it's live, note the URL
    (`https://smol-potato.onrender.com`). Add one more env var:
@@ -127,13 +128,13 @@ In your Discord server:
 | Bot never comes online | Check Render **Logs**. `Missing DISCORD_TOKEN` / `Missing GEMINI_API_KEY` → add the env vars (Step 4.5) |
 | `Logged in` but no `/ask` | Wait ~30s for command registration, or re-invite the bot with the `applications.commands` scope (Step 1.4) |
 | Bot doesn't see @mentions | **Message Content Intent** isn't enabled (Step 1.3) |
-| Gemini API errors in logs | Wrong/missing key, or model name outdated → set `GEMINI_MODEL` to the current Flash model |
+| NVIDIA NIM API errors in logs | Wrong/missing key, or model name outdated → set `GEMINI_MODEL` to the current NIM model |
 | Bot offline briefly after a Render restart | Normal for free tier; HetrixTools wakes it within ~1 min |
-| Bot unresponsive but "online" | It hit Gemini's rate limit; it retries 3 times automatically, then says to try again |
+| Bot unresponsive but "online" | It hit NVIDIA NIM's rate limit; it retries 3 times automatically, then says to try again |
 
 ---
 
 ## Notes
-- Free-tier Gemini may use your prompts to improve Google's products — avoid sharing
+- Free-tier NVIDIA NIM may use your prompts to improve their products — avoid sharing
   personal/sensitive data with the bot.
-- Cost stays $0 as long as you use the free instance type and the free Gemini tier.
+- Cost stays $0 as long as you use the free instance type and the free NVIDIA NIM tier.
