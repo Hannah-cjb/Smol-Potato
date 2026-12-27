@@ -273,6 +273,8 @@ const conversationMemory = new Map();
 const lastUsedAt = new Map();
 const lastMarinatedAt = new Map();
 let fwogMode = false;
+let onewordMode = false;
+let oneword = 'Fwog';
 
 function conversationKey(channel, authorId) {
   return channel.id || `dm:${authorId}`;
@@ -423,6 +425,12 @@ async function respond(key, authorId, userText, sink) {
       addToHistory(key, 'assistant', 'Fwog');
       await sink.typing();
       await sink.send('Fwog');
+      return;
+    }
+    if (onewordMode) {
+      addToHistory(key, 'assistant', oneword);
+      await sink.typing();
+      await sink.send(oneword);
       return;
     }
     const history = getHistory(key);
@@ -581,6 +589,21 @@ async function handleInteraction(interaction) {
       return;
     }
 
+    if (interaction.commandName === 'oneword') {
+      const word = interaction.options.getString('word');
+      if (word) {
+        oneword = word.trim();
+        onewordMode = true;
+        console.log(`[oneword] ${interaction.user.username} locked to "${oneword}"`);
+        await interaction.reply(`Locked — I'll only say "${oneword}".`);
+      } else {
+        onewordMode = false;
+        console.log(`[oneword] ${interaction.user.username} turned oneword mode off`);
+        await interaction.reply('Oneword mode off — I can talk normally again. 🥔');
+      }
+      return;
+    }
+
     if (interaction.commandName !== 'ask') return;
 
     const prompt = (interaction.options.getString('message') || '').slice(0, 1900);
@@ -642,6 +665,15 @@ client.once(Events.ClientReady, async (c) => {
   const fwogCommand = new SlashCommandBuilder()
     .setName('fwog')
     .setDescription('Toggle fwog mode (bot only ever says "Fwog")');
+  const onewordCommand = new SlashCommandBuilder()
+    .setName('oneword')
+    .setDescription('Lock the bot to only ever say one word')
+    .addStringOption((opt) =>
+      opt
+        .setName('word')
+        .setDescription('The one word to say (leave empty to turn off)')
+        .setRequired(false),
+    );
   try {
     await rest.put(Routes.applicationCommands(c.user.id), {
       body: [
@@ -650,9 +682,12 @@ client.once(Events.ClientReady, async (c) => {
         respondCommand.toJSON(),
         unrespondCommand.toJSON(),
         fwogCommand.toJSON(),
+        onewordCommand.toJSON(),
       ],
     });
-    console.log('Registered /ask, /reset, /respond, /unrespond, and /fwog slash commands');
+    console.log(
+      'Registered /ask, /reset, /respond, /unrespond, /fwog, and /oneword slash commands',
+    );
   } catch (err) {
     console.error('Failed to register /ask:', err.message);
   }
